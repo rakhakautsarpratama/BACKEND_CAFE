@@ -14,24 +14,35 @@ const getImageUrl = (req, imageName) => {
   return `${protocol}://${host}/uploads/${imageName}`;
 };
 
-const uploadToCloudinary = async (filePath) => {
-  if (!filePath) return null;
+const uploadToCloudinary = async (fileOrPath) => {
+  if (!fileOrPath) return null;
   try {
-    const result = await cloudinary.uploader.upload(filePath, {
+    let uploadSource;
+    if (typeof fileOrPath === 'object' && fileOrPath.buffer) {
+      // Memory storage: convert buffer to base64 Data URI
+      const b64 = Buffer.from(fileOrPath.buffer).toString('base64');
+      uploadSource = `data:${fileOrPath.mimetype || 'image/jpeg'};base64,${b64}`;
+    } else if (typeof fileOrPath === 'object' && fileOrPath.path) {
+      uploadSource = fileOrPath.path;
+    } else {
+      uploadSource = fileOrPath;
+    }
+
+    const result = await cloudinary.uploader.upload(uploadSource, {
       folder: 'kopi_asik/products',
       resource_type: 'image',
     });
-    // Remove temporary local file after successful Cloudinary upload
-    if (fs.existsSync(filePath)) {
+
+    // Remove temporary local file if on disk
+    if (typeof uploadSource === 'string' && !uploadSource.startsWith('data:') && fs.existsSync(uploadSource)) {
       try {
-        fs.unlinkSync(filePath);
+        fs.unlinkSync(uploadSource);
       } catch (e) {}
     }
     return result.secure_url;
   } catch (err) {
     console.error('Cloudinary upload error:', err);
-    // If Cloudinary fails, fallback to keeping local file name so creation doesn't fail
-    return path.basename(filePath);
+    return null;
   }
 };
 
@@ -146,7 +157,7 @@ const createProduct = async (req, res) => {
     const { category_id, name, description, price, stock } = req.body;
 
     if (!category_id || !name || price === undefined) {
-      if (req.file && fs.existsSync(req.file.path)) {
+      if (req.file && req.file.path && fs.existsSync(req.file.path)) {
         try {
           fs.unlinkSync(req.file.path);
         } catch (e) {}
@@ -160,7 +171,7 @@ const createProduct = async (req, res) => {
     // Verify category exists
     const [cat] = await db.query('SELECT id FROM categories WHERE id = ? LIMIT 1', [category_id]);
     if (cat.length === 0) {
-      if (req.file && fs.existsSync(req.file.path)) {
+      if (req.file && req.file.path && fs.existsSync(req.file.path)) {
         try {
           fs.unlinkSync(req.file.path);
         } catch (e) {}
@@ -174,7 +185,7 @@ const createProduct = async (req, res) => {
     // Upload to Cloudinary if file provided
     let imageName = null;
     if (req.file) {
-      imageName = await uploadToCloudinary(req.file.path);
+      imageName = await uploadToCloudinary(req.file);
     }
 
     const [result] = await db.query(
@@ -212,7 +223,7 @@ const createProduct = async (req, res) => {
     });
   } catch (error) {
     console.error('createProduct error:', error);
-    if (req.file && fs.existsSync(req.file.path)) {
+    if (req.file && req.file.path && fs.existsSync(req.file.path)) {
       try {
         fs.unlinkSync(req.file.path);
       } catch (e) {}
@@ -232,7 +243,7 @@ const updateProduct = async (req, res) => {
 
     const [existing] = await db.query('SELECT * FROM products WHERE id = ? LIMIT 1', [id]);
     if (existing.length === 0) {
-      if (req.file && fs.existsSync(req.file.path)) {
+      if (req.file && req.file.path && fs.existsSync(req.file.path)) {
         try {
           fs.unlinkSync(req.file.path);
         } catch (e) {}
@@ -247,7 +258,7 @@ const updateProduct = async (req, res) => {
     let imageName = oldProduct.image;
 
     if (req.file) {
-      const newImageUrl = await uploadToCloudinary(req.file.path);
+      const newImageUrl = await uploadToCloudinary(req.file);
       if (oldProduct.image) {
         if (oldProduct.image.includes('res.cloudinary.com')) {
           await deleteFromCloudinary(oldProduct.image);
@@ -304,7 +315,7 @@ const updateProduct = async (req, res) => {
     });
   } catch (error) {
     console.error('updateProduct error:', error);
-    if (req.file && fs.existsSync(req.file.path)) {
+    if (req.file && req.file.path && fs.existsSync(req.file.path)) {
       try {
         fs.unlinkSync(req.file.path);
       } catch (e) {}
