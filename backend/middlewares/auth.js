@@ -22,7 +22,7 @@ const verifyToken = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'super_secret_jwt_kopi_asik_key_2026');
     req.user = decoded;
     next();
   } catch (err) {

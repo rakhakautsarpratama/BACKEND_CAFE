@@ -9,8 +9,11 @@ class ApiConstants {
   // Smart default base URL depending on platform & access host
   static String get defaultBaseUrl {
     if (kIsWeb) {
-      // In web, if accessed from phone browser, Uri.base.host routes to the PC's IP automatically
       final host = (Uri.base.host.isNotEmpty && Uri.base.host != '0.0.0.0') ? Uri.base.host : 'localhost';
+      // In cloud deployment (e.g. Vercel, Render, or any HTTPS domain), use the same HTTPS origin
+      if (host.contains('vercel.app') || Uri.base.scheme == 'https') {
+        return '${Uri.base.origin}/api';
+      }
       return 'http://$host:$_defaultPort/api';
     } else if (Platform.isAndroid) {
       // For physical HP or Android emulator, using LAN IP works across both
@@ -25,10 +28,11 @@ class ApiConstants {
   static Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString('custom_base_url') ?? '';
-    // Auto-clear legacy/outdated IPs saved from old network sessions
+    // Auto-clear legacy/outdated IPs or corrupted vercel:5000 sessions
     if (saved.isNotEmpty &&
         (saved.contains('192.168.') ||
          (saved.contains('localhost') && Platform.isAndroid) ||
+         (saved.contains('vercel.app') && saved.contains('5000')) ||
          (saved.contains('10.') && !saved.contains('10.14.7.172')))) {
       await prefs.remove('custom_base_url');
       _customBaseUrl = '';
@@ -44,6 +48,12 @@ class ApiConstants {
   }
 
   static String get baseUrl {
+    if (kIsWeb && (Uri.base.host.contains('vercel.app') || Uri.base.scheme == 'https')) {
+      if (_customBaseUrl.isNotEmpty && !_customBaseUrl.contains('5000')) {
+        return _customBaseUrl;
+      }
+      return '${Uri.base.origin}/api';
+    }
     if (_customBaseUrl.isNotEmpty) {
       return _customBaseUrl;
     }

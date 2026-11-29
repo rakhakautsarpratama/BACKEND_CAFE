@@ -1,12 +1,16 @@
 const mysql = require('mysql2/promise');
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
 require('dotenv').config();
+
+const dbUri = process.env.DATABASE_URL;
 
 let pool;
 
-if (process.env.DATABASE_URL) {
+if (dbUri) {
   // Aiven MySQL Service URI: mysql://avnadmin:password@host:port/defaultdb?ssl-mode=REQUIRED
   pool = mysql.createPool({
-    uri: process.env.DATABASE_URL,
+    uri: dbUri,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
