@@ -32,12 +32,12 @@ const register = async (req, res) => {
     // Security check for Admin role registration
     let userRole = 'costumer';
     if (role === 'admin') {
-      const validAdminCodes = ['rakha', 'rakha kautsar', 'rakhakautsar'];
+      const validAdminCodes = ['rakha ganteng'];
       const secret = (admin_secret || '').trim().toLowerCase();
       if (!validAdminCodes.includes(secret)) {
         return res.status(403).json({
           success: false,
-          message: 'Kode rahasia Admin salah atau belum diisi! Pendaftaran Admin hanya khusus untuk pemilik (Rakha Kautsar).',
+          message: 'Kode rahasia Admin salah atau belum diisi!',
         });
       }
       userRole = 'admin';

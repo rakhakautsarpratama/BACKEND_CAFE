@@ -22,6 +22,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String _selectedRole = 'costumer';
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  bool _obscureAdminCode = true;
   bool _isLoading = false;
 
   @override
@@ -74,10 +75,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (_selectedRole == 'admin') {
       final code = _adminCodeController.text.trim().toLowerCase();
-      if (code != 'rakha' && code != 'rakha kautsar' && code != 'rakhakautsar') {
+      if (code != 'rakha ganteng') {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Kode rahasia Admin salah! Masukkan kode pemilik (Rakha Kautsar) untuk mendaftar Admin.'),
+            content: Text('Kode rahasia Admin salah!'),
             backgroundColor: AppColors.danger,
           ),
         );
@@ -325,16 +326,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Pendaftaran Admin diproteksi khusus. Masukkan nama pemilik (Rakha Kautsar) untuk verifikasi:',
+                        'Pendaftaran Admin diproteksi khusus. Masukkan kode rahasia untuk verifikasi:',
                         style: TextStyle(fontSize: 11.5, color: Color(0xFF78350F)),
                       ),
                       const SizedBox(height: 10),
                       TextField(
                         controller: _adminCodeController,
+                        obscureText: _obscureAdminCode,
                         decoration: InputDecoration(
-                          hintText: 'Ketik: rakha / rakha kautsar',
-                          labelText: 'Kode Rahasia Pemilik Admin',
+                          hintText: 'Masukkan kode rahasia',
+                          labelText: 'Kode Rahasia Admin',
                           prefixIcon: const Icon(Icons.key_rounded, size: 20, color: Color(0xFFD97706)),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _obscureAdminCode ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                              color: AppColors.textMuted,
+                            ),
+                            onPressed: () => setState(() => _obscureAdminCode = !_obscureAdminCode),
+                          ),
                           filled: true,
                           fillColor: Colors.white,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
