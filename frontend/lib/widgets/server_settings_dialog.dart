@@ -31,6 +31,16 @@ void showServerSettingsDialog(BuildContext context, {VoidCallback? onSaved}) {
                 runSpacing: 6,
                 children: [
                   ActionChip(
+                    avatar: const Icon(Icons.cloud_done_rounded, size: 14, color: AppColors.primary),
+                    label: const Text('☁️ Cloud (Vercel)', style: TextStyle(fontSize: 11)),
+                    backgroundColor: AppColors.sageLight,
+                    onPressed: () {
+                      setDialogState(() {
+                        ipController.text = ApiConstants.cloudApiUrl;
+                      });
+                    },
+                  ),
+                  ActionChip(
                     avatar: const Icon(Icons.phone_android_rounded, size: 14, color: AppColors.primary),
                     label: const Text('📱 HP Fisik (Wi-Fi)', style: TextStyle(fontSize: 11)),
                     backgroundColor: AppColors.sageLight,

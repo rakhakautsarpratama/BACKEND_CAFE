@@ -4,7 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiConstants {
   static const String _defaultPort = '5000';
-  static const String defaultLocalIp = '10.14.7.172';
+  static const String defaultLocalIp = '10.35.43.172';
+  static const String cloudApiUrl = 'https://projek-asas.vercel.app/api';
 
   // Smart default base URL depending on platform & access host
   static String get defaultBaseUrl {
@@ -16,8 +17,8 @@ class ApiConstants {
       }
       return 'http://$host:$_defaultPort/api';
     } else if (Platform.isAndroid) {
-      // For physical HP or Android emulator, using LAN IP works across both
-      return 'http://$defaultLocalIp:$_defaultPort/api';
+      // Default to cloud Vercel API so mobile APK works anywhere without USB cable or local backend
+      return cloudApiUrl;
     } else {
       return 'http://localhost:$_defaultPort/api';
     }
@@ -33,7 +34,7 @@ class ApiConstants {
         (saved.contains('192.168.') ||
          (saved.contains('localhost') && Platform.isAndroid) ||
          (saved.contains('vercel.app') && saved.contains('5000')) ||
-         (saved.contains('10.') && !saved.contains('10.14.7.172')))) {
+         (saved.contains('10.') && !saved.contains(defaultLocalIp)))) {
       await prefs.remove('custom_base_url');
       _customBaseUrl = '';
     } else {
