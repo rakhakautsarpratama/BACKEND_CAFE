@@ -17,12 +17,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  final _adminCodeController = TextEditingController();
 
   String _selectedRole = 'costumer';
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
-  bool _obscureAdminCode = true;
   bool _isLoading = false;
 
   @override
@@ -32,7 +30,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _phoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
-    _adminCodeController.dispose();
     super.dispose();
   }
 
@@ -73,19 +70,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    if (_selectedRole == 'admin') {
-      final code = _adminCodeController.text.trim().toLowerCase();
-      if (code != 'rakha ganteng') {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Kode rahasia Admin salah!'),
-            backgroundColor: AppColors.danger,
-          ),
-        );
-        return;
-      }
-    }
-
     setState(() => _isLoading = true);
 
     final result = await AuthService.register(
@@ -94,7 +78,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       password: password,
       phone: phone.isNotEmpty ? phone : null,
       role: _selectedRole,
-      adminSecret: _selectedRole == 'admin' ? _adminCodeController.text.trim() : null,
     );
 
     setState(() => _isLoading = false);
@@ -302,58 +285,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ],
               ),
-              if (_selectedRole == 'admin') ...[
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFEF3C7),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFDE68A)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.shield_rounded, color: Color(0xFFD97706), size: 18),
-                          SizedBox(width: 8),
-                          Text(
-                            'Verifikasi Akses Admin Toko',
-                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        'Pendaftaran Admin diproteksi khusus. Masukkan kode rahasia untuk verifikasi:',
-                        style: TextStyle(fontSize: 11.5, color: Color(0xFF78350F)),
-                      ),
-                      const SizedBox(height: 10),
-                      TextField(
-                        controller: _adminCodeController,
-                        obscureText: _obscureAdminCode,
-                        decoration: InputDecoration(
-                          hintText: 'Masukkan kode rahasia',
-                          labelText: 'Kode Rahasia Admin',
-                          prefixIcon: const Icon(Icons.key_rounded, size: 20, color: Color(0xFFD97706)),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscureAdminCode ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                              color: AppColors.textMuted,
-                            ),
-                            onPressed: () => setState(() => _obscureAdminCode = !_obscureAdminCode),
-                          ),
-                          filled: true,
-                          fillColor: Colors.white,
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
               const SizedBox(height: 18),
 
               // Password
